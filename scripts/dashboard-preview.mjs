@@ -1,9 +1,19 @@
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { activity } from '../netlify/functions/_shared/activity.mjs';
+import { stateJobs } from '../netlify/functions/_shared/state-jobs.mjs';
 const demo=process.argv.includes('--demo');
 http.createServer(async(req,res)=>{
   const pathname=new URL(req.url,'http://localhost').pathname;
+  if(pathname==='/api/state-jobs') {
+    const env=demo?{get:k=>({BASE_L:'https://example.supabase.co',BASE_Y:'sb_secret_demo'}[k])}:{get:k=>process.env[k]};
+    const sample=[{job_id:'541464',status:'not_match',has_error:false,checked_at:new Date().toISOString(),synced_at:new Date().toISOString(),job:{title:'Program Technician I/II',classification:'PROGRAM TECHNICIAN II',county:'San Bernardino County',department:'Employment Development Department',deadline:'12/12/2026',salary:'$3,833 – $4,804',telework:'In Office',published:'2026-12-02'},analysis:{title_match:true,matched_title:'Program Technician',location:'outside',city:'San Bernardino',address:'371 W 3rd St, San Bernardino, CA 92401',brief:'Demo record for layout testing.',reason:'Accepted alternative title; city outside preferred list.',title_evidence:{quote:'Shall Consider: PROGRAM TECHNICIAN'},location_evidence:{quote:'Position located at 371 W 3rd St, San Bernardino, CA 92401.'}}}];
+    const response=await stateJobs(new Request('http://localhost'+req.url,{method:req.method}),env,demo?async url=>{
+      const params=new URL(url).searchParams;
+      return Response.json(sample.filter(r=>(!params.has('status')||params.get('status')==='eq.'+r.status)&&(!params.has('job->>county')||params.get('job->>county')==='eq.'+r.job.county)));
+    }:fetch);
+    res.writeHead(response.status,Object.fromEntries(response.headers));res.end(await response.text());return;
+  }
   if(pathname==='/api/activity') {
     if(demo){
       const now=Date.now();
@@ -13,7 +23,7 @@ http.createServer(async(req,res)=>{
     const response=await activity(new Request('http://localhost'+req.url,{method:req.method}),{get:k=>process.env[k]});
     res.writeHead(response.status,Object.fromEntries(response.headers));res.end(await response.text());return;
   }
-  const files={'/':'index.html','/app.js':'app.js','/styles.css':'styles.css'};
+  const files={'/':'index.html','/app.js':'app.js','/state-jobs.js':'state-jobs.js','/styles.css':'styles.css'};
   if(!files[pathname]){res.writeHead(404);res.end();return;}
   res.setHeader('Content-Type',pathname.endsWith('.js')?'text/javascript':pathname.endsWith('.css')?'text/css':'text/html');
   let content=await readFile(new URL('../dashboard/'+files[pathname],import.meta.url),'utf8');

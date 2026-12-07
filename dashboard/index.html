@@ -8,10 +8,13 @@
   <title>Stockwatch · Activity</title>
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/app.js"></script>
+  <script type="module" src="/state-jobs.js"></script>
 </head>
 <body>
   <header class="topbar"><a class="brand" href="/" aria-label="Stockwatch home"><span class="brand-mark" aria-hidden="true">s<span>·</span></span>stockwatch<span class="brand-label">ACTIVITY</span></a><span class="public-label">Public dashboard</span></header>
   <main>
+    <nav class="monitor-tabs" aria-label="Monitors"><a href="#stocks" id="stocks-tab" aria-current="page">Stocks</a><a href="#state-jobs" id="jobs-tab">State Jobs</a></nav>
+    <div id="stocks-view">
     <div class="heading"><div><p class="eyebrow">THE MONITOR, AT A GLANCE</p><h1>A little peace of mind.</h1><p class="intro">Recent checks and notifications from your market monitor.</p></div><button id="refresh" type="button" aria-label="Refresh activity">↻ <span>Refresh</span></button></div>
     <div class="connection"><span id="connection" role="status" aria-live="polite">Connecting to activity…</span><span>Updates every minute</span></div>
     <p id="error" class="error-banner" role="alert" hidden></p>
@@ -24,6 +27,23 @@
       <section class="panel" aria-labelledby="runs-title"><div class="section-heading"><div><p class="eyebrow">MONITOR HISTORY</p><h2 id="runs-title">Recent runs</h2></div><label class="filter-label"><span class="sr-only">Filter runs</span><select id="filter"><option value="all">All runs</option><option value="error">With errors</option><option value="success">Successful</option></select></label></div><div id="runs" aria-busy="true"><p class="empty">Loading recent runs…</p></div></section>
       <section class="panel alerts-panel" aria-labelledby="alerts-title"><div class="section-heading"><div><p class="eyebrow">NOTIFICATION FEED</p><h2 id="alerts-title">Recent alerts</h2></div><span class="feed-dot" aria-hidden="true"></span></div><div id="alerts" aria-busy="true"><p class="empty">Loading recent alerts…</p></div></section>
     </div>
+    </div>
+    <section id="jobs-view" aria-labelledby="jobs-heading" hidden>
+      <div class="heading"><div><p class="eyebrow">CALIFORNIA STATE CAREERS</p><h1 id="jobs-heading">Closer to your next role.</h1><p class="intro">Los Angeles, Orange &amp; San Bernardino counties. Checked daily at 6 p.m. Pacific.</p></div><button id="jobs-refresh" type="button">↻ <span>Refresh jobs</span></button></div>
+      <div class="connection"><span id="jobs-connection" role="status" aria-live="polite">Loading state jobs…</span><span>City matches · commute not verified</span></div>
+      <p id="jobs-error" class="error-banner" role="alert" hidden></p>
+      <section class="overview" aria-label="State jobs overview">
+        <div><p>LAST JOB CHECK</p><strong id="jobs-last">—</strong><span id="jobs-health">Waiting for synced records</span></div>
+        <div><p>ON THIS PAGE</p><strong id="jobs-count">—</strong><span id="jobs-count-detail">Up to 100 records per page</span></div>
+        <div><p>CITY MATCHES</p><strong id="jobs-matches">—</strong><span id="jobs-review">In the displayed records</span></div>
+      </section>
+      <section class="panel" aria-labelledby="jobs-list-title"><div class="section-heading jobs-filters"><div><p class="eyebrow">POSTINGS &amp; ANALYSIS</p><h2 id="jobs-list-title">State jobs</h2></div><div class="job-controls">
+        <label>Status <select id="jobs-filter"><option value="all">All jobs</option><option value="match">City matches</option><option value="review">Location needs review</option><option value="not_match">Not matched</option><option value="error">Analysis errors</option><option value="pending">Pending</option><option value="expired">Expired</option></select></label>
+        <label>County <select id="jobs-county"><option value="all">All counties</option><option>Los Angeles County</option><option>Orange County</option><option>San Bernardino County</option></select></label>
+        <label>Search this page <input id="jobs-search" type="search" placeholder="Title, city or JC number"></label>
+      </div></div><div id="state-jobs-list" aria-busy="true"><p class="empty">Loading postings…</p></div><div class="job-pagination"><button id="jobs-prev" disabled>← Previous</button><span id="jobs-page">Page 1</span><button id="jobs-next" disabled>Next →</button></div></section>
+      <p class="intro jobs-note">Expand a posting for its worksite, accepted classification, and source evidence. Run history stays on the Pi. This public page shows the latest synced job records.</p>
+    </section>
     <footer><span><span class="footer-dot">●</span> Stockwatch · Quietly keeping watch.</span><span>Times shown in <span id="timezone">your local timezone</span></span></footer>
   </main>
 </body>
