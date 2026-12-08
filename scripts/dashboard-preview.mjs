@@ -23,9 +23,9 @@ http.createServer(async(req,res)=>{
     const response=await activity(new Request('http://localhost'+req.url,{method:req.method}),{get:k=>process.env[k]});
     res.writeHead(response.status,Object.fromEntries(response.headers));res.end(await response.text());return;
   }
-  const files={'/':'index.html','/app.js':'app.js','/state-jobs.js':'state-jobs.js','/styles.css':'styles.css'};
+  const files={'/':'index.html','/app.js':'app.js','/state-jobs.js':'state-jobs.js','/matched-jobs.mjs':'matched-jobs.mjs','/styles.css':'styles.css'};
   if(!files[pathname]){res.writeHead(404);res.end();return;}
-  res.setHeader('Content-Type',pathname.endsWith('.js')?'text/javascript':pathname.endsWith('.css')?'text/css':'text/html');
+  res.setHeader('Content-Type',/\.m?js$/.test(pathname)?'text/javascript':pathname.endsWith('.css')?'text/css':'text/html');
   let content=await readFile(new URL('../dashboard/'+files[pathname],import.meta.url),'utf8');
   if(demo && pathname==='/')content=content.replace('Public dashboard','Demo · sample data');
   res.end(content);

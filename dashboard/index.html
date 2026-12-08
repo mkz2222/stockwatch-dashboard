@@ -37,6 +37,11 @@
         <div><p>ON THIS PAGE</p><strong id="jobs-count">—</strong><span id="jobs-count-detail">Up to 100 records per page</span></div>
         <div><p>CITY MATCHES</p><strong id="jobs-matches">—</strong><span id="jobs-review">In the displayed records</span></div>
       </section>
+      <section class="panel matched-panel" aria-labelledby="matched-jobs-title">
+        <div class="section-heading"><div><p class="eyebrow">YOUR SELECTED CITIES · ALL TITLES</p><h2 id="matched-jobs-title">Matched state jobs</h2></div><span id="matched-jobs-count" class="badge" aria-live="polite">—</span></div>
+        <p id="matched-jobs-error" class="error-banner" role="alert" hidden></p>
+        <div id="matched-jobs-list" aria-busy="true"><p class="empty">Loading matched jobs…</p></div>
+      </section>
       <section class="panel" aria-labelledby="jobs-list-title"><div class="section-heading jobs-filters"><div><p class="eyebrow">POSTINGS &amp; ANALYSIS</p><h2 id="jobs-list-title">State jobs</h2></div><div class="job-controls">
         <label>Status <select id="jobs-filter"><option value="all">All jobs</option><option value="match">City matches</option><option value="review">Location needs review</option><option value="not_match">Not matched</option><option value="error">Analysis errors</option><option value="pending">Pending</option><option value="expired">Expired</option></select></label>
         <label>County <select id="jobs-county"><option value="all">All counties</option><option>Los Angeles County</option><option>Orange County</option><option>San Bernardino County</option></select></label>

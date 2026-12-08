@@ -1,8 +1,40 @@
+import {loadMatches} from './matched-jobs.mjs';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => {const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text; return n;};
 const time = v => v && Number.isFinite(new Date(v).getTime()) ? new Date(v).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}) : 'Not yet';
 const labels={match:'City match',review:'Location needs review',not_match:'Not matched',error:'Analysis error',pending:'Pending',expired:'Expired',fetched:'Awaiting analysis',local_filtered:'Title filtered'};
 let data=null, offset=0, sequence=0, controller=null;
+let matchesLoaded=false, matchesSequence=0, matchesController=null;
+async function refreshMatches(){
+  const seq=++matchesSequence;
+  matchesController?.abort();
+  const requestController=new AbortController();matchesController=requestController;
+  const timer=setTimeout(()=>requestController.abort(),30000);
+  const list=$('matched-jobs-list');list.setAttribute('aria-busy','true');
+  try{
+    const jobs=await loadMatches(fetch,requestController.signal);
+    if(seq!==matchesSequence)return;
+    list.replaceChildren();
+    for(const job of jobs){
+      const card=el('article','matched-job');
+      card.append(el('h3','',`JC-${job.id} · ${job.title||job.classification||'Untitled'}`),
+        el('p','',`City: ${job.analysis?.city||'Unknown'} · Salary: ${job.salary||'Not listed'}`));
+      if(job.url && /^https:\/\/calcareers\.ca\.gov\//.test(job.url)){
+        const link=el('a','','View CalCareers posting →');link.href=job.url;link.target='_blank';link.rel='noopener noreferrer';card.append(link);
+      }
+      list.append(card);
+    }
+    if(!jobs.length)list.append(el('p','empty','No matched jobs yet. Matches in your selected cities will appear here after a scan.'));
+    $('matched-jobs-count').textContent=`${jobs.length} ${jobs.length===1?'job':'jobs'}`;
+    $('matched-jobs-error').hidden=true;matchesLoaded=true;
+  }catch(error){
+    if(seq!==matchesSequence)return;
+    $('matched-jobs-error').textContent=`${error.name==='AbortError'?'Matched jobs request timed out.':error.message} ${matchesLoaded?'Showing previously loaded matches.':'Use Refresh jobs to try again.'}`;
+    $('matched-jobs-error').hidden=false;
+    if(!matchesLoaded)list.replaceChildren(el('p','empty','Matched jobs could not be loaded.'));
+  }finally{clearTimeout(timer);if(seq===matchesSequence)list.setAttribute('aria-busy','false');}
+}
+function refreshAllJobs(){refreshJobs();refreshMatches();}
 function renderJobs() {
   const list=$('state-jobs-list'), opened=new Set([...list.querySelectorAll('details[open]')].map(n=>n.dataset.id));
   list.replaceChildren();
@@ -54,13 +86,13 @@ async function refreshJobs(){
 }
 function showTab(){const jobs=location.hash==='#state-jobs';$('stocks-view').hidden=jobs;$('jobs-view').hidden=!jobs;
   for(const [id,active] of [['stocks-tab',!jobs],['jobs-tab',jobs]]){if(active)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');}
-  if(jobs)refreshJobs();
+  if(jobs)refreshAllJobs();
 }
 for(const id of ['jobs-filter','jobs-county'])$(id).addEventListener('change',()=>{offset=0;refreshJobs();});
 $('jobs-search').addEventListener('input',()=>{if(data)renderJobs();});
-$('jobs-refresh').addEventListener('click',refreshJobs);
+$('jobs-refresh').addEventListener('click',refreshAllJobs);
 $('jobs-prev').addEventListener('click',()=>{offset=Math.max(0,(data?.offset||0)-100);refreshJobs();});
 $('jobs-next').addEventListener('click',()=>{if(data?.has_more){offset=data.offset+100;refreshJobs();}});
 window.addEventListener('hashchange',showTab);
-setInterval(()=>{if(!document.hidden&&!$('jobs-view').hidden)refreshJobs();},60000);
+setInterval(()=>{if(!document.hidden&&!$('jobs-view').hidden)refreshAllJobs();},60000);
 showTab();
